@@ -1,12 +1,24 @@
 # Status (as of 2026-11-28)
 
-- **Released:** 1.7.0 (tag `v1.7.0`). Workflow green, Release has both files, GHCR `1.7.0` /
-  `1.7` / `latest` are one digest.
-- **Schema:** v7.
-- **Tests:** 220 passing.
-- **Working tree:** clean apart from Claude docs (`CLAUDE.md`, `docs/spec/`).
+- **Released:** 1.7.1 (tag `v1.7.1`).
+- **Schema:** v7 (unchanged since 1.7.0).
+- **Tests:** 221 passing.
 - **Release history this cycle:** 1.5.0 (browser player, saves, start file, PNG cover fix), 1.6.0
-  (autocomplete), 1.7.0 (upload metadata, version order).
+  (autocomplete), 1.7.0 (upload metadata, version order), 1.7.1 (cover 404 with a relative
+  `DATA_DIR`).
+
+## In progress, not released
+
+- **IndexedDB saves for Godot / Unity exports.** `app/play_boot.py` holds the localStorage layer
+  moved out of `play.py` plus an IndexedDB shim over the same save channel (stores, indexes,
+  cursors, key ranges, binary values base64'd; written for Emscripten IDBFS and localForage).
+  It is **not imported by `play.py` yet**, so the shipped player still hides `indexedDB`. Still to
+  do: wire it up, add the server-side write rate limit and row-count cap, tests, and verify
+  against a real Godot export in a browser. Security notes in `browser-player.md`.
+- **Unraid Community Applications submission.** Audited against ca.unraid.net/submit: needs
+  `ca_profile.xml` at the repo root, a template with real (non-placeholder) URLs under
+  `templates/`, a valid `<Category>`, and a support link. Blocked on a decision about putting the
+  real owner/image URLs in tracked files (`CLAUDE.local.md` keeps them generic today).
 
 ## PNG cover fix (1.5.0), for context
 

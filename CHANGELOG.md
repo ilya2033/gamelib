@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1 (2026-11-28)
+
+- **Fix: covers were not shown when `DATA_DIR` is a relative path.** A cover you uploaded was stored correctly, but every `/covers/…` request answered 404, so the game kept its placeholder. Flask resolves a relative directory against the app package, so `DATA_DIR=./dev/data` was looked for inside `app/`. `DATA_DIR` and `GAMES_DIR` are now made absolute at start-up. Containers (`/data`, `/games`) were never affected; this only hit local runs that pass a relative path.
+
 ## 1.7.0 (2026-11-27)
 
 Database schema v7: on first start, a `pre-v7` backup is written to `/data/backups`, then the database is migrated.

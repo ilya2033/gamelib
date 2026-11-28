@@ -44,6 +44,11 @@ def create_app(config=None):
         app.config["JOBS_SYNC"] = True   # tests run jobs inline unless they ask for real threads
     if not app.config["PASSWORD"]:
         raise RuntimeError("GAMELIB_PASSWORD is not set. Set it in the container settings.")
+    # Both are absolute in the container, but a local run uses ./dev/data.
+    # Flask resolves a relative send_from_directory root against app.root_path
+    # (the app package), so a relative DATA_DIR made every cover 404.
+    for key in ("DATA_DIR", "GAMES_DIR"):
+        app.config[key] = os.path.abspath(app.config[key])
 
     data = app.config["DATA_DIR"]
     for sub in ("covers", "tmp", "backups"):
