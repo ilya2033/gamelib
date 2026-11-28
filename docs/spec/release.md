@@ -13,8 +13,8 @@
 
 The workflows then take over:
 - `release.yml` checks that the tag matches `app/version.py` and runs pytest. It builds
-  linux/amd64 and pushes `ghcr.io/<owner>/gamelib:{X.Y.Z, X.Y, latest}`. Pre-release tags get
-  no `latest`.
+  linux/amd64 and linux/arm64 and pushes `ghcr.io/<owner>/gamelib:{X.Y.Z, X.Y, latest}`.
+  Pre-release tags get no `latest`.
 - `release-files.yml` creates the GitHub Release with `gamelib.xml` and `docker-compose.yml`,
   with the owner filled in.
 - `ci.yml` runs tests on pushes.

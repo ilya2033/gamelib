@@ -53,9 +53,10 @@ module-level docstring explaining intent, short helper functions above the route
   `MIGRATIONS`; the applied count is stored in `PRAGMA user_version`. **Never edit an existing
   migration** — append a new one and bump nothing else; `SCHEMA_VERSION` is derived from
   `len(MIGRATIONS)`. A pre-migration backup is taken automatically before migrating an existing DB.
-  `VERSION_ORDER` is the single SQL fragment that defines "which version is a game's default"
-  (manual `position`, else newest first) — it's used everywhere versions are listed, so change it
-  there, not per call site.
+  `VERSION_ORDER` documents the ordering that defines "which version is a game's default"
+  (manual `position`, else newest first). Note the constant is currently unused: the same SQL
+  fragment is inlined at nine call sites (`views.py`, `tools.py`, `tasks.py`, `suggest.py`), so
+  changing the rule means changing all of them — see `docs/spec/version-order.md`.
 - `jobs.py` — a SQLite-backed job queue with two lanes: `share` (1 worker — serializes
   share-heavy work so a NAS array isn't thrashed) and `light` (N workers, `JOB_LIGHT_WORKERS`).
   Everything long-running (scan, import, uploads, deletes, size checks, artwork lookup, scheduled

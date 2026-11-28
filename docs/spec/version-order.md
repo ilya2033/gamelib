@@ -19,8 +19,14 @@ order this is plain "newest first", the same as before v7.
 - the folder that decides group/category (`sync_folder_categories`);
 - the version *Tools → Old versions* always keeps.
 
-All SQL that lists versions uses this constant (views, tools, tasks, suggest). Never write
+Every place that lists versions must order by this (views, tools, tasks, suggest). Never write
 `ORDER BY added_at DESC` again.
+
+Caveat as of 1.7.0: the `VERSION_ORDER` constant is **not actually imported anywhere** — all nine
+call sites spell the fragment out inline. Changing the ordering rule today means editing each one
+(`views.py` 217, 569, 744, 806, 955; `tools.py` 564, 592; `tasks.py` 322; `suggest.py` 61).
+Wiring those up to the constant is a wanted cleanup. `tools.py` 140 (export) orders by
+`added_at, id` on purpose: an export is chronological, not default-first.
 
 ## Endpoint
 
