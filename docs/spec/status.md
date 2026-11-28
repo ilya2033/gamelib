@@ -1,11 +1,11 @@
 # Status (as of 2026-11-28)
 
-- **Released:** 1.7.1 (tag `v1.7.1`).
+- **Released:** 1.7.2 (tag `v1.7.2`).
 - **Schema:** v7 (unchanged since 1.7.0).
-- **Tests:** 221 passing.
+- **Tests:** 227 passing.
 - **Release history this cycle:** 1.5.0 (browser player, saves, start file, PNG cover fix), 1.6.0
   (autocomplete), 1.7.0 (upload metadata, version order), 1.7.1 (cover 404 with a relative
-  `DATA_DIR`).
+  `DATA_DIR`), 1.7.2 (AVIF covers, honest cover errors).
 
 ## In progress, not released
 

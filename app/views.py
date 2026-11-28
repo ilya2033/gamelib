@@ -411,6 +411,48 @@ def set_tags(gid, tags):
 AUTO_PREFIX = "auto-"   # covers found in the game folder; uploaded ones have no prefix
 
 
+COVER_MAGIC = ((b"\x89PNG\r\n\x1a\n", "a PNG"), (b"\xff\xd8\xff", "a JPEG"), (b"GIF8", "a GIF"),
+               (b"BM", "a BMP"), (b"II*\x00", "a TIFF"), (b"MM\x00*", "a TIFF"),
+               (b"8BPS", "a Photoshop file"), (b"%PDF", "a PDF"), (b"\x1f\x8b", "a gzip file"),
+               (b"PK\x03\x04", "a zip file"))
+# ISO-media brands: an .avif or .heic often arrives named .png or .jpg.
+COVER_BRANDS = {b"avif": "an AVIF image", b"avis": "an AVIF image", b"heic": "a HEIC image",
+                b"heix": "a HEIC image", b"hevc": "a HEIC image", b"mif1": "a HEIF image",
+                b"msf1": "a HEIF image", b"mp42": "a video", b"isom": "a video", b"qt  ": "a video"}
+# Kinds Pillow does read: one of these failing means a damaged file.
+COVER_READABLE = {"a PNG", "a JPEG", "a GIF", "a WebP", "an AVIF image", "a BMP", "a TIFF"}
+
+
+def image_kind(head):
+    """What a cover really is, from its first bytes, for a useful error. The
+    file name means nothing here: an AVIF named .png is common."""
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "a WebP"
+    if head[4:8] == b"ftyp":
+        return COVER_BRANDS.get(head[8:12], "a video or HEIF file")
+    if head.lstrip()[:5] in (b"<?xml", b"<svg "):
+        return "an SVG"
+    for magic, name in COVER_MAGIC:
+        if head.startswith(magic):
+            return name
+    return ""
+
+
+def _peek(src):
+    """First bytes of a cover, whether it came as an upload stream or a path."""
+    try:
+        if hasattr(src, "read"):
+            pos = src.tell()
+            src.seek(0)
+            head = src.read(32)
+            src.seek(pos)
+            return head
+        with open(src, "rb") as f:
+            return f.read(32)
+    except (OSError, ValueError):
+        return b""
+
+
 def save_cover(src, prefix=""):
     """Validate an image (file object or path), shrink it and store as WebP."""
     try:
@@ -421,8 +463,17 @@ def save_cover(src, prefix=""):
             name = prefix + uuid.uuid4().hex + ".webp"
             img.save(os.path.join(cfg("COVERS_DIR"), name), "WEBP", quality=85)
             return name
-    except (UnidentifiedImageError, OSError, Image.DecompressionBombError, ValueError):
-        raise UserError("The cover must be a PNG, JPEG, WebP or GIF image.") from None
+    except Image.DecompressionBombError:
+        raise UserError("That image is too large to use as a cover.") from None
+    except (UnidentifiedImageError, OSError, ValueError):
+        kind = image_kind(_peek(src))
+        if kind in COVER_READABLE:      # right kind of file, so it is broken, not unsupported
+            raise UserError(f"That file is {kind}, but it could not be read. "
+                            "It may be incomplete or damaged.") from None
+        if kind:
+            raise UserError(f"That file is {kind}, which GameLib can't read, whatever it is named. "
+                            "Save it as a PNG, JPEG or WebP and try again.") from None
+        raise UserError("The cover must be a PNG, JPEG, WebP, GIF or AVIF image.") from None
 
 
 def remove_cover(name):

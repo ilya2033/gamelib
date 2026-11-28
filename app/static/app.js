@@ -496,8 +496,8 @@
   }
 
   // ---- cover image inputs: preview, drag and drop, early check
-  const IMAGE_RE = /\.(png|jpe?g|webp|gif)$/i;
-  const isImage = (f) => IMAGE_RE.test(f.name) || /^image\/(png|jpeg|webp|gif)$/.test(f.type);
+  const IMAGE_RE = /\.(png|jpe?g|webp|gif|avif)$/i;
+  const isImage = (f) => IMAGE_RE.test(f.name) || /^image\/(png|jpeg|webp|gif|avif)$/.test(f.type);
   function setFile(inp, file) {
     const dt = new DataTransfer();
     dt.items.add(file);
@@ -516,7 +516,7 @@
       if (preview.src) URL.revokeObjectURL(preview.src);
       preview.hidden = true; note.textContent = "";
       if (!f) return;
-      if (!isImage(f)) { note.textContent = `${f.name} isn't a PNG, JPEG, WebP or GIF image.`; inp.value = ""; return; }
+      if (!isImage(f)) { note.textContent = `${f.name} isn't a PNG, JPEG, WebP, GIF or AVIF image.`; inp.value = ""; return; }
       preview.src = URL.createObjectURL(f); preview.hidden = false;
       note.textContent = `${f.name} · ${Math.max(1, Math.round(f.size / 1024))} KB`;
     });

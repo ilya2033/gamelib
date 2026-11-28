@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.2 (2026-11-28)
+
+- **AVIF covers.** Images saved from a browser are often AVIF even when the file is named `.png`, and those were refused with "the cover must be a PNG, JPEG, WebP or GIF image". AVIF is now read like any other cover (Pillow 13), including a `cover.avif` found in a game folder.
+- **Covers say what the file really is.** When a cover can't be read, the error names the format found in the file itself ("That file is a HEIC image, which GameLib can't read, whatever it is named"), instead of blaming the extension. An image too large to process now says so.
+
 ## 1.7.1 (2026-11-28)
 
 - **Fix: covers were not shown when `DATA_DIR` is a relative path.** A cover you uploaded was stored correctly, but every `/covers/…` request answered 404, so the game kept its placeholder. Flask resolves a relative directory against the app package, so `DATA_DIR=./dev/data` was looked for inside `app/`. `DATA_DIR` and `GAMES_DIR` are now made absolute at start-up. Containers (`/data`, `/games`) were never affected; this only hit local runs that pass a relative path.

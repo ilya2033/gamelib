@@ -311,7 +311,7 @@ def detect_platform(path, max_depth=2, max_entries=5000):
 
 
 COVER_NAMES = ("cover", "folder", "logo", "poster")
-COVER_EXTS = (".png", ".jpg", ".jpeg", ".webp")
+COVER_EXTS = (".png", ".jpg", ".jpeg", ".webp", ".avif")
 
 
 def find_cover_file(path):

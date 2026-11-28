@@ -56,7 +56,7 @@ downloads. One Flask app, SQLite, one container, no external services.
   - If the zip has a single top-level folder, that folder is flattened.
   - `__MACOSX` and `.DS_Store` entries are skipped.
   - If the folder name already exists, a suffix is added, for example ` (2)`. Nothing is overwritten.
-- **Cover:** if you don't upload one, a `cover.*`, `folder.*`, `logo.*` or `poster.*` image (png, jpg, webp) at the top of the game folder is used automatically.
+- **Cover:** if you don't upload one, a `cover.*`, `folder.*`, `logo.*` or `poster.*` image (png, jpg, webp, avif) at the top of the game folder is used automatically. Uploaded covers can be PNG, JPEG, WebP, GIF or AVIF; the file itself is what counts, not its name.
 - **Read-only:** apart from uploads and the optional "also delete files" on delete, the app never changes the share. To make it strictly track-only, mount `/games` read-only.
 - **Background jobs:** everything slow runs in background workers, so pages never wait for the share. That covers scanning, importing, unpacking uploads, measuring folder sizes, deleting folders, and finding artwork.
   - **Jobs page:** the **⏳ Jobs** page and top-bar badge show progress, and you can **Cancel** a job.
