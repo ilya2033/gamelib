@@ -18,7 +18,7 @@ import colorsys
 import io
 
 from . import archive_meta, artwork, jobs, play, storage
-from .db import get_db
+from .db import get_db, get_setting, set_setting
 from .storage import PLATFORMS, BadPath, UnsafeZip
 from .version import __version__
 
@@ -32,7 +32,9 @@ SORTS = {"name": ("g.title COLLATE NOCASE", "asc"),
          "status": ("s.sort", "asc"),
          "status_changed": ("g.status_changed_at", "desc"),
          "rating": ("COALESCE(g.rating, 0)", "desc"),
-         "hours": ("COALESCE(g.hours, 0)", "desc")}
+         "hours": ("COALESCE(g.hours, 0)", "desc"),
+         "played": ("COALESCE(g.last_played, '')", "desc")}
+LAST_SORT = "library.sort"       # the sort the library is reopened with
 # Library URL parameters (also what a saved view may contain)
 LIBRARY_KEYS = ("q", "platform", "tag", "status", "group", "category", "fav", "rating", "missing", "nocover",
                 "sort", "dir")
@@ -249,9 +251,21 @@ def set_manual_categories(gid, names, source="user"):
 
 
 def personal_from_form(f, game):
-    """Rating, favourite, hours and notes from a form. Fields that are not in
-    the form keep their current value."""
-    out = {k: game[k] for k in ("rating", "favorite", "hours", "notes")}
+    """Rating, favourite, hours, notes and last played from a form. Fields that
+    are not in the form keep their current value."""
+    out = {k: game[k] for k in ("rating", "favorite", "hours", "notes", "last_played")}
+    if f.get("played_now"):                    # the "Played now" button on the game page
+        out["last_played"] = now()
+    elif "last_played" in f:                   # a date in Edit game
+        d = f.get("last_played", "").strip()
+        if not d:
+            out["last_played"] = None
+        elif not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d):
+            raise UserError("Last played must be a date, for example 2026-11-28.")
+        elif d != (game["last_played"] or "")[:10]:
+            # Keep the stored time of day when the date itself did not change,
+            # so editing other fields never coarsens a timestamp from Play.
+            out["last_played"] = d + "T00:00:00+00:00"
     if "rating" in f:
         r = f.get("rating", "").strip()
         if r and (not r.isdigit() or not 1 <= int(r) <= 5):
@@ -273,8 +287,9 @@ def personal_from_form(f, game):
 
 
 def save_personal(gid, p):
-    get_db().execute("UPDATE games SET rating=?, favorite=?, hours=?, notes=?, updated_at=? WHERE id=?",
-                     (p["rating"], p["favorite"], p["hours"], p["notes"], now(), gid))
+    get_db().execute("UPDATE games SET rating=?, favorite=?, hours=?, notes=?, last_played=?, updated_at=? "
+                     "WHERE id=?", (p["rating"], p["favorite"], p["hours"], p["notes"], p["last_played"],
+                                    now(), gid))
 
 
 def mark_missing():
@@ -745,13 +760,22 @@ def index():
     rating = request.args.get("rating", "")
     missing = request.args.get("missing", "")
     nocover = request.args.get("nocover", "")
-    sort = request.args.get("sort", "name")
+    # Sorting is remembered: opening the library without a sort in the URL
+    # reuses the last one picked. Saved views and links keep working, because
+    # a sort in the URL always wins (and becomes the remembered one).
+    asked = request.args.get("sort", "")
+    remembered = get_setting(LAST_SORT) if not asked else ""
+    sort, _, remembered_dir = remembered.partition(":")
+    sort = asked or sort
     if sort not in SORTS:
         sort = "name"
     col, default_dir = SORTS[sort]
-    direction = request.args.get("dir", default_dir)
+    direction = request.args.get("dir") or (remembered_dir if not asked else "") or default_dir
     if direction not in ("asc", "desc"):
         direction = default_dir
+    if asked or request.args.get("dir"):
+        set_setting(LAST_SORT, f"{sort}:{direction}")
+        db.commit()
 
     where, args = [], []
     if q:

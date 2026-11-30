@@ -1,11 +1,14 @@
-# Status (as of 2026-11-28)
+# Status (as of 2026-11-30)
 
-- **Released:** 1.7.2 (tag `v1.7.2`).
-- **Schema:** v7 (unchanged since 1.7.0).
-- **Tests:** 227 passing.
+- **Released:** 1.8.0 (tag `v1.8.0`).
+- **Schema:** v8 (`games.last_played`, added in 1.8.0).
+- **Tests:** 242 passing. Run them once on a case-sensitive filesystem before touching asset
+  serving: macOS hides the bug class that 1.8.0 fixed (`hdiutil create -fs "Case-sensitive APFS"`,
+  then `pytest --basetemp=/Volumes/<vol>/pt`).
 - **Release history this cycle:** 1.5.0 (browser player, saves, start file, PNG cover fix), 1.6.0
   (autocomplete), 1.7.0 (upload metadata, version order), 1.7.1 (cover 404 with a relative
-  `DATA_DIR`), 1.7.2 (AVIF covers, honest cover errors).
+  `DATA_DIR`), 1.7.2 (AVIF covers, honest cover errors), 1.8.0 (last played, remembered sort,
+  case-insensitive asset paths).
 
 ## In progress, not released
 

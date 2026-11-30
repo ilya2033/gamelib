@@ -1,6 +1,6 @@
 # GameLib specs
 
-Design notes for features added in 1.5.0 to 1.7.0, plus how the project is released and checked.
+Design notes for features added in 1.5.0 to 1.8.0, plus how the project is released and checked.
 User-facing behavior is in `README.md` and `CHANGELOG.md`. These files explain *how* it works and
 *why*, so changes keep the same rules.
 
@@ -26,6 +26,7 @@ User-facing behavior is in `README.md` and `CHANGELOG.md`. These files explain *
 | 5 | 1.4.0 | personal fields, missing folders, settings, saved views |
 | 6 | 1.5.0 | `versions.entry`, `saves` table |
 | 7 | 1.7.0 | `versions.position` |
+| 8 | 1.8.0 | `games.last_played` |
 
 A `pre-vN` backup goes to `/data/backups` before each migration. Never edit an existing
 migration: add a new one.

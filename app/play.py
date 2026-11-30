@@ -261,6 +261,11 @@ def player(vid):
     entry, auto = resolve_entry(row, row["title"])
     if not is_html(entry):
         abort(404, "This version has no web page to play. Pick an .html start file in Edit version.")
+    # Opening the player is the one time GameLib knows a game was played.
+    # Games played outside the browser get "Played now" on the game page.
+    db = get_db()
+    db.execute("UPDATE games SET last_played=? WHERE id=?", (_now(), row["game_id"]))
+    db.commit()
     token = make_token(vid)
     return render_template("player.html", v=row, entry=entry, auto=auto, src=file_url(token, entry),
                            saves=saves_summary(row["game_id"]))
@@ -272,8 +277,12 @@ def files(token, path):
     row = check_token(token)
     try:
         base = folder_path(row["folder"])
-        target = storage.resolve_in(base, path) if path else base
     except BadPath:
+        abort(404)
+    # resolve_asset also accepts the wrong case or Unicode form, which is how
+    # games written on Windows or macOS refer to their own files.
+    target = storage.resolve_asset(base, path) if path else base
+    if target is None:
         abort(404)
     if os.path.isdir(target):
         target = next((os.path.join(target, n) for n in ("index.html", "index.htm")

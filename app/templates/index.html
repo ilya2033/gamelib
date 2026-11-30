@@ -99,6 +99,7 @@
             <option value="status_changed" {{ 'selected' if sort == 'status_changed' }}>Status changed</option>
             <option value="rating" {{ 'selected' if sort == 'rating' }}>Rating</option>
             <option value="hours" {{ 'selected' if sort == 'hours' }}>Hours played</option>
+            <option value="played" {{ 'selected' if sort == 'played' }}>Last played</option>
           </select>
           <button class="btn ghost icon" name="dir" value="{{ 'desc' if direction == 'asc' else 'asc' }}" title="Reverse order">{{ '↑' if direction == 'asc' else '↓' }}</button>
         </form>

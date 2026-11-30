@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0 (2026-11-30)
+
+Database schema v8: on first start, a `pre-v8` backup is written to `/data/backups`, then the database is migrated.
+
+- **Sort by last played.** The library's sort list gains *Last played*. It is set by itself when you play a game in the browser; for games played outside GameLib there is **⏱ Played now** on the game page, and a date field in *Edit*. Games never played sort last (first when you reverse the order). It is shown on the game page, kept in export/import, and merging two games keeps the later date.
+- **The library remembers its sort.** Opening the library reuses the sort and direction you last picked, instead of going back to *Name*. A sort in a link or a saved view still wins, and becomes the remembered one.
+- **Fix: game assets 404'd when their case did not match.** A game asking for `img/Actor1.png` when the file on the share is `img/actor1.png` now gets it. Games made on Windows or macOS refer to their files that way because those filesystems ignore case, while an Unraid share does not, so images and sounds went missing mid-game. Names stored in the other Unicode form (as a zip made on macOS stores them) are matched too. The exact path is still tried first, and a request still cannot reach outside the game's own folder.
+
 ## 1.7.2 (2026-11-28)
 
 - **AVIF covers.** Images saved from a browser are often AVIF even when the file is named `.png`, and those were refused with "the cover must be a PNG, JPEG, WebP or GIF image". AVIF is now read like any other cover (Pillow 13), including a `cover.avif` found in a game folder.

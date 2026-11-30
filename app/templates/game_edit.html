@@ -20,6 +20,7 @@
       <label>Rating<select name="rating">{% set cur = request.form.get('rating', game.rating|string if game.rating else '') %}
         <option value="">No rating</option>{% for n in range(1, 6) %}<option value="{{ n }}" {{ 'selected' if cur == n|string }}>{{ '★' * n }}</option>{% endfor %}</select></label>
       <label>Hours played<input name="hours" inputmode="decimal" value="{{ request.form.get('hours', game.hours if game.hours is not none else '') }}" placeholder="e.g. 12.5"><small>Your own count; GameLib doesn't launch games.</small></label>
+      <label>Last played<input type="date" name="last_played" value="{{ request.form.get('last_played', (game.last_played or '')[:10]) }}"><small>Set when you play in the browser, or with <i>Played now</i>. Empty it to clear.</small></label>
     </div>
     <label class="check"><input type="checkbox" name="favorite" value="1" {{ 'checked' if (request.form.get('favorite') if request.method == 'POST' else game.favorite) }}> ♥ Favourite</label>
     <label>My notes<textarea name="notes" rows="4" placeholder="Where you left off, mods, save locations…">{{ request.form.get('notes', game.notes) }}</textarea></label>

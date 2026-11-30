@@ -2,7 +2,7 @@
 
 ## Steps
 
-1. Make sure `.venv/bin/python -m pytest -q` passes (227 tests at 1.7.2).
+1. Make sure `.venv/bin/python -m pytest -q` passes (242 tests at 1.8.0).
 2. Bump `__version__` in `app/version.py`.
 3. In `CHANGELOG.md`, rename `## Unreleased` to `## X.Y.Z (YYYY-MM-DD)`. If the schema changed,
    start the section with the "Database schema vN: on first start, a `pre-vN` backup is

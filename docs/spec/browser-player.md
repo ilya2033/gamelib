@@ -35,6 +35,21 @@ anyway. `RESERVED = "__gamelib__"` can't be used as a game path.
 - `.br`/`.gz` pre-compressed files (Unity/Godot) are served with `Content-Encoding` and the type
   of the inner file. `EXTRA_TYPES` covers `.wasm`, `.data`, `.pck`, and so on.
 
+## Asset paths (1.8.0)
+
+`play.files` resolves a request with `storage.resolve_asset`: the exact path
+first, then one that differs only in case or Unicode form
+(`_inexact_match` walks the segments, each matching one entry of its
+directory; a per-directory index is cached by mtime). Games made on Windows or
+macOS ask for `img/Actor1.png` when the file is `img/actor1.png`, which only
+404s on a case-sensitive share. Segments `""`, `"."` and `".."` are refused and
+the result goes back through `resolve_in`, so the fallback cannot leave the
+version folder or follow a symlink out. A match can only ever be another file
+in the game's own folder.
+
+**Test asset serving on a case-sensitive filesystem** - macOS is
+case-insensitive and passes either way. See `status.md`.
+
 ## HTML injection
 
 `inject()` adds `<script src="…/__gamelib__/boot.js">` right after `<meta charset>`, or else

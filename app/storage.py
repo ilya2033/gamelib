@@ -1,10 +1,12 @@
 """Filesystem helpers: folder scanning, platform detection, safe zip
 extraction and streaming zip downloads. No Flask imports here."""
+import functools
 import os
 import re
 import shutil
 import stat
 import time
+import unicodedata
 import uuid
 import zipfile
 
@@ -41,6 +43,75 @@ def resolve_in(base, rel):
     if target == base_real or not target.startswith(base_real + os.sep):
         raise BadPath("Path is outside the games share")
     return target
+
+
+def _dir_index(path, _mtime):
+    """{normalised name: real name} for one directory. Keyed by mtime as well,
+    so it is rebuilt when the folder changes."""
+    out = {}
+    try:
+        with os.scandir(path) as it:
+            for e in it:
+                for key in (e.name.lower(), unicodedata.normalize("NFC", e.name).lower(),
+                            unicodedata.normalize("NFD", e.name).lower()):
+                    out.setdefault(key, e.name)
+    except OSError:
+        return {}
+    return out
+
+
+_dir_index = functools.lru_cache(maxsize=512)(_dir_index)
+
+
+def _inexact_match(base_real, rel):
+    """Walk `rel` segment by segment, accepting a name that differs only in
+    case or in Unicode normalisation. Returns a relative path of real names,
+    or None if any segment has no match. When two names in a folder differ
+    only in case, the first one scandir returns wins; both are files of the
+    game itself, so the choice is arbitrary rather than unsafe."""
+    here, parts = base_real, []
+    for seg in rel.split("/"):
+        if seg in ("", ".", ".."):
+            return None
+        if os.path.exists(os.path.join(here, seg)):
+            real = seg
+        else:
+            try:
+                stamp = os.stat(here).st_mtime_ns
+            except OSError:
+                return None
+            index = _dir_index(here, stamp)
+            real = index.get(seg.lower()) or index.get(unicodedata.normalize("NFC", seg).lower())
+            if real is None:
+                return None
+        parts.append(real)
+        here = os.path.join(here, real)
+    return "/".join(parts)
+
+
+def resolve_asset(base, rel):
+    """Real path of a game asset inside `base`, or None.
+
+    The exact path is tried first, then one that differs only in case or in
+    Unicode form. Game pages ask for the paths that worked on the Windows or
+    macOS they were made on, where the filesystem ignores case ('img/Actor1.png'
+    finding 'img/actor1.png'), and a zip made on macOS stores NFD names that the
+    page then references in NFC. An Unraid share is case- and byte-sensitive, so
+    those assets used to 404. Containment is still enforced by resolve_in, so
+    this cannot reach outside the share."""
+    try:
+        target = resolve_in(base, rel)
+    except BadPath:
+        return None
+    if os.path.isfile(target) or os.path.isdir(target):
+        return target
+    fixed = _inexact_match(os.path.realpath(base), rel.strip("/"))
+    if fixed is None:
+        return None
+    try:
+        return resolve_in(base, fixed)     # containment is re-checked on the real names
+    except BadPath:
+        return None
 
 
 _BAD_CHARS = re.compile(r'[\x00-\x1f/\\:*?"<>|]')

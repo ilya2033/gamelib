@@ -182,6 +182,11 @@ MIGRATIONS = [
     """
     ALTER TABLE versions ADD COLUMN position INTEGER;
     """,
+    # v8 (1.8.0): when a game was last played (browser player, or set by hand)
+    """
+    ALTER TABLE games ADD COLUMN last_played TEXT;
+    CREATE INDEX games_last_played ON games(last_played);
+    """,
 ]
 # How a game's versions are listed everywhere; the first one is its default (Play, Download, "latest").
 VERSION_ORDER = "(position IS NULL) DESC, position, added_at DESC, id DESC"
@@ -207,6 +212,23 @@ def close_db(_exc=None):
     con = g.pop("db", None)
     if con is not None:
         con.close()
+
+
+# Small key/value store for preferences (single user). Here rather than in
+# tools.py so views.py can reach it too: tools.py imports from views.py.
+
+def get_setting(key, default=""):
+    row = get_db().execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+    return row["value"] if row else default
+
+
+def set_setting(key, value):
+    db = get_db()
+    if value:
+        db.execute("INSERT INTO settings(key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                   (key, value))
+    else:
+        db.execute("DELETE FROM settings WHERE key=?", (key,))
 
 
 def backup(con, backup_dir, reason):

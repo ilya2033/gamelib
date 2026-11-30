@@ -21,6 +21,7 @@
           {% if status %}<span class="status-chip" style="--c: {{ status.color }}"><span class="dot"></span>{{ status.label }}</span>{% endif %}
           {% if versions %}<span>{{ 'Default' if manual_order else 'Latest' }} <b>{{ versions[0].label|vlabel }}</b></span>{% endif %}
           {% if game.hours %}<span>{{ game.hours|hours }} played</span>{% endif %}
+          {% if game.last_played %}<span title="{{ game.last_played }}">Last played {{ game.last_played|when }}</span>{% endif %}
           <span>Added {{ game.created_at|day }}</span>
           <span>Updated {{ game.updated_at|day }}</span>
         </div>
@@ -42,6 +43,7 @@
             {% for n in range(1, 6) %}<button class="star {{ 'on' if game.rating and n <= game.rating }}" name="rating" value="{{ '' if game.rating == n else n }}" title="{{ 'Clear rating' if game.rating == n else n ~ ' star' ~ ('s' if n > 1) }}" aria-label="{{ 'Clear rating' if game.rating == n else 'Rate ' ~ n ~ ' of 5' }}">★</button>{% endfor %}
           </div>
           <button class="btn small ghost fav-btn {{ 'on' if game.favorite }}" name="favorite" value="{{ '' if game.favorite else '1' }}" aria-pressed="{{ 'true' if game.favorite else 'false' }}">{{ '♥ Favourite' if game.favorite else '♡ Favourite' }}</button>
+          <button class="btn small ghost" name="played_now" value="1" title="Record that you played this now. Playing in the browser does it by itself.">⏱ Played now</button>
         </form>
         <div class="row">
           {% if playable %}<a class="btn primary" href="{{ url_for('play.player', vid=playable.id) }}">▶ Play{% if playable.id != versions[0].id %} {{ playable.label|vlabel }}{% endif %}</a>{% endif %}

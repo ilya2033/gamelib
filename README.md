@@ -5,7 +5,7 @@ library: a cover grid of the games sitting on your **games share**, with
 platforms, tags, version history, uploads straight into the share and zip
 downloads. One Flask app, SQLite, one container, no external services.
 
-- **Library:** cover grid or list, with search, platform and tag filters, and sorting by name, added or updated.
+- **Library:** cover grid or list, with search, platform and tag filters, and sorting by name, added, updated, status, rating, hours or last played. The sort you pick is remembered for next time.
 - **Search with autocomplete:** suggestions appear as you type (games with cover and status, plus matching tags, groups and categories). It tolerates typos, initials such as `ff vii`, and missing spaces. Press **/** to focus the search.
 - **Groups and categories:** subfolders on the share become groups (tabs) and categories (a sidebar tree), and you can add your own categories.
 - **Games:** title, platform (Windows, Linux, macOS, HTML, Unity WebGL, Other), description, tags and a cover/logo.
@@ -68,7 +68,8 @@ downloads. One Flask app, SQLite, one container, no external services.
   - It never imports anything by itself.
 - **Spun-down disks:** pages never walk the share. The folder list used by pages is cached and refreshed in the background.
 - **Artwork rescan (on demand only):** *Jobs → Find artwork in game folders* looks through the whole library for a cover image, engine icon, favicon or `.exe` icon. Pick the scope: games without a cover, also refresh covers that were found automatically, or every game including covers you uploaded (needs an extra tick). A game keeps its cover when nothing is found. It never runs on a schedule and isn't resumed after a restart.
-- **Your own data per game:** a 1–5 star rating, a ♥ favourite, hours played (typed in; GameLib doesn't track playtime) and private notes. Set them on the game page or in *Edit*, filter the library by them, and sort by rating or hours.
+- **Your own data per game:** a 1–5 star rating, a ♥ favourite, hours played (typed in; GameLib doesn't track playtime), private notes and when you last played. Set them on the game page or in *Edit*, filter the library by them, and sort by rating, hours or last played.
+  - **Last played** is set by itself when you play a game in the browser. For games you play outside GameLib, press **⏱ Played now** on the game page, or set the date in *Edit*. Sorting by it puts games you have never played last.
 - **Saved views:** any combination of filters can be saved under a name in the sidebar, for example "Pending + Windows + no cover".
 - **Bulk edit:** **Select** in the library toolbar, tick games (or *All shown*), then set status, rating or favourite, or add/remove a tag or category for all of them at once.
 - **Missing folders:** every rescan marks versions whose folder is gone. They show with ⚠ in the library and are listed under *Tools → Missing folders*, where you can **Relink** a moved folder or **Forget** a deleted one (the game, its status and notes stay). If the share looks unmounted (empty or unreadable), nothing is marked.

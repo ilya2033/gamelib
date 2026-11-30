@@ -13,7 +13,7 @@ from urllib.parse import parse_qsl, urlencode
 from flask import Response, abort, flash, redirect, render_template, request, url_for
 
 from . import jobs, play, steamgriddb as sgdb
-from .db import get_db
+from .db import get_db, get_setting, set_setting
 from .jobs import handler
 from .storage import PLATFORMS
 from . import views as v
@@ -24,20 +24,7 @@ EXPORT_VERSION = 1
 
 
 # ------------------------------------------------------------- settings
-
-def get_setting(key, default=""):
-    row = get_db().execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
-    return row["value"] if row else default
-
-
-def set_setting(key, value):
-    db = get_db()
-    if value:
-        db.execute("INSERT INTO settings(key, value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
-                   (key, value))
-    else:
-        db.execute("DELETE FROM settings WHERE key=?", (key,))
-
+# get_setting / set_setting live in db.py and are imported above.
 
 def sgdb_key():
     return os.environ.get("STEAMGRIDDB_API_KEY", "").strip() or get_setting("steamgriddb_key")
@@ -132,6 +119,7 @@ def export_data():
             "title": g["title"], "platform": g["platform"], "description": g["description"],
             "status": g["status_key"], "status_changed_at": g["status_changed_at"],
             "rating": g["rating"], "favorite": bool(g["favorite"]), "hours": g["hours"], "notes": g["notes"],
+            "last_played": g["last_played"],
             "tags": v.game_tags(g["id"]),
             "categories": [c["name"] for c in v.manual_categories(g["id"])],
             "created_at": g["created_at"], "updated_at": g["updated_at"],
@@ -231,10 +219,11 @@ def _apply_fields(gid, g):
     rating = rating if isinstance(rating, int) and 1 <= rating <= 5 else game["rating"] if rating is None else None
     hours = g.get("hours")
     hours = round(float(hours), 1) if isinstance(hours, (int, float)) and 0 <= hours <= 100000 else game["hours"]
-    db.execute("UPDATE games SET rating=?, favorite=?, hours=?, notes=?, description=? WHERE id=?",
+    played = _str(g.get("last_played"), 40) or None if "last_played" in g else game["last_played"]
+    db.execute("UPDATE games SET rating=?, favorite=?, hours=?, notes=?, description=?, last_played=? WHERE id=?",
                (rating, 1 if g.get("favorite") else 0, hours,
                 _str(g.get("notes"), 20000) if "notes" in g else game["notes"],
-                _str(g.get("description"), 20000) or game["description"], gid))
+                _str(g.get("description"), 20000) or game["description"], played, gid))
     st = v.status_by_key(_str(g.get("status"), 40)) if g.get("status") else None
     if st is not None:
         v.set_status(gid, st["id"], source="import")
@@ -536,9 +525,11 @@ def game_merge(gid):
     notes = "\n\n".join(n for n in (keep["notes"], other["notes"]) if n)
     hours = (keep["hours"] or 0) + (other["hours"] or 0) if (keep["hours"] or other["hours"]) else None
     cover = keep["cover"] or other["cover"]
-    db.execute("UPDATE games SET rating=?, favorite=?, hours=?, notes=?, cover=?, description=?, updated_at=? "
-               "WHERE id=?", (keep["rating"] or other["rating"], keep["favorite"] or other["favorite"], hours, notes,
-                              cover, keep["description"] or other["description"], v.now(), gid))
+    played = max(filter(None, (keep["last_played"], other["last_played"])), default=None)
+    db.execute("UPDATE games SET rating=?, favorite=?, hours=?, notes=?, cover=?, description=?, last_played=?, "
+               "updated_at=? WHERE id=?",
+               (keep["rating"] or other["rating"], keep["favorite"] or other["favorite"], hours, notes,
+                cover, keep["description"] or other["description"], played, v.now(), gid))
     db.execute("DELETE FROM games WHERE id=?", (other_id,))
     v.sync_folder_categories(gid)
     v.prune_categories()
